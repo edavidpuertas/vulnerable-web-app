@@ -27,7 +27,7 @@ jobs:
             zap-baseline.py \
             -t https://vulnerable-web-app-dp-7c6397c49bcd.herokuapp.com/ \
             -m 2 \
-            -r /zap/wrk/zap-report.html
+            -r zap-report.html
 
       - name: Upload ZAP HTML report
         if: always()
