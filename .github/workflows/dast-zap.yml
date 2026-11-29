@@ -23,14 +23,12 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/zap-output"
           docker run --rm \
-            --user "$(id -u):$(id -g)" \
-            -e HOME=/tmp \
-            -v "$GITHUB_WORKSPACE/zap-output:/zap/wrk/:rw" \
-            ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py \
-            -t https://vulnerable-web-app-dp-7c6397c49bcd.herokuapp.com/ \
-            -m 2 \
-            -r zap-report.html
+              -v "$GITHUB_WORKSPACE/zap-output:/zap/wrk/:rw" \
+              ghcr.io/zaproxy/zaproxy:stable \
+              zap-baseline.py \
+              -t https://vulnerable-web-app-dp-7c6397c49bcd.herokuapp.com/ \
+              -m 2 \
+              -r zap-report.html
 
       - name: Upload ZAP HTML report
         if: always()
