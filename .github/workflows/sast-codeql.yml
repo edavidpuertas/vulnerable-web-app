@@ -3,6 +3,7 @@ name: SAST - CodeQL Security Analysis
 on:
   push:
     branches:
+      - master
       - security/devsecops
   pull_request:
     branches:

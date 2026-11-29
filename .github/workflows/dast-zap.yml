@@ -3,6 +3,7 @@ name: DAST - OWASP ZAP Baseline
 on:
   push:
     branches:
+      - master
       - security/devsecops
   workflow_dispatch:
 
