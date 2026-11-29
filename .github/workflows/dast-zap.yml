@@ -34,6 +34,12 @@ jobs:
               -t https://vulnerable-web-app-dp-7c6397c49bcd.herokuapp.com/ \
               -m 2 \
               -r zap-report.html
+      - name: Transfer report ownership to runner
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/zap-output" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/zap-output"
+          fi
 
       - name: Upload ZAP HTML report
         if: always()
