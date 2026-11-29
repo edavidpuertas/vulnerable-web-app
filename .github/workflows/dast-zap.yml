@@ -1,0 +1,50 @@
+name: DAST - OWASP ZAP Baseline
+
+on:
+  push:
+    branches:
+      - security/devsecops
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    name: OWASP ZAP Baseline Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare ZAP output directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/zap-output"
+          sudo chown 1000:1000 "$RUNNER_TEMP/zap-output"
+          sudo chmod 700 "$RUNNER_TEMP/zap-output"
+
+      - name: Run OWASP ZAP Baseline
+        continue-on-error: true
+        run: |
+          docker run --rm \
+              -v "$RUNNER_TEMP/zap-output:/zap/wrk/:rw" \
+              ghcr.io/zaproxy/zaproxy:stable \
+              zap-baseline.py \
+              -t https://vulnerable-web-app-dp-7c6397c49bcd.herokuapp.com/ \
+              -m 2 \
+              -r zap-report.html
+      - name: Transfer report ownership to runner
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/zap-output" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/zap-output"
+          fi
+
+      - name: Upload ZAP HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-report
+          path: ${{ runner.temp }}/zap-output/zap-report.html
+          if-no-files-found: warn

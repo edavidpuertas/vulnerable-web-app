@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - master
+      - security/devsecops
 jobs:
   deploy-heroku:
     name: Deploy Heroku
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
     steps:
       - uses: actions/checkout@v2
       - name: Install Heroku CLI
@@ -18,3 +20,36 @@ jobs:
           heroku_app_name: "vulnerable-web-app-dp" #Must be unique in Heroku
           heroku_email: "edpuertas@outlook.com"
           usedocker: true
+  betterleaks:
+    name: Secrets Scanning
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+
+      - name: Run Betterleaks
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            ghcr.io/betterleaks/betterleaks:v1 \
+            git \
+            --report-format sarif \
+            --report-path /repo/betterleaks.sarif \
+            --exit-code 0 \
+            /repo
+
+      - name: Verify SARIF report
+        run: |
+          ls -lh betterleaks.sarif
+          head -c 200 betterleaks.sarif
+
+      - name: Upload SARIF to GitHub
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: betterleaks.sarif
+          category: betterleaks
