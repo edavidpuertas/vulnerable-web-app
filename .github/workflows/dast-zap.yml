@@ -18,6 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check ZAP output permissions
+        run: |
+          ls -ld "$GITHUB_WORKSPACE/zap-output"
+          stat -c '%u:%g %a' "$GITHUB_WORKSPACE/zap-output"
+
       - name: Run OWASP ZAP Baseline
         continue-on-error: true
         run: |
